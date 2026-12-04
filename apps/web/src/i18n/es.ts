@@ -308,9 +308,8 @@ export const es = {
       streak: 'racha {{current}} · máx {{max}}',
       played: 'jugadas',
       wins: 'ganadas',
+      losses: 'perdidas',
       winRate: 'victorias',
-      none: 'Todavía no jugaste a este juego.',
-      summaryLoading: 'Cargando…',
     },
     history: {
       title: 'Historial',

@@ -314,9 +314,8 @@ export const en: Resources = {
       streak: 'streak {{current}} · best {{max}}',
       played: 'played',
       wins: 'won',
+      losses: 'lost',
       winRate: 'wins',
-      none: "You haven't played this game yet.",
-      summaryLoading: 'Loading…',
     },
     history: {
       title: 'History',

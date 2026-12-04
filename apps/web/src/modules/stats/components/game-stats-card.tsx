@@ -1,4 +1,4 @@
-import { Suspense, useId } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { GameId, Locale } from '@nerdose/core';
@@ -8,8 +8,6 @@ import { GAME_CATALOG } from '@/modules/catalog';
 import type { GameStatsView } from '@/modules/game-host';
 
 import { formatCount, formatWinRate } from '../format';
-
-import { GameStatsSummary } from './game-stats-summary';
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
@@ -52,23 +50,14 @@ export function GameStatsCard({
           <Metric label={t('stats.games.played')} value={formatCount(stats?.played ?? 0, locale)} />
           <Metric label={t('stats.games.wins')} value={formatCount(stats?.wins ?? 0, locale)} />
           <Metric
+            label={t('stats.games.losses')}
+            value={formatCount((stats?.played ?? 0) - (stats?.wins ?? 0), locale)}
+          />
+          <Metric
             label={t('stats.games.winRate')}
             value={formatWinRate(stats?.win_rate ?? null, locale)}
           />
         </dl>
-        {stats === null ? (
-          <p className="font-mono text-meta text-text-muted">{t('stats.games.none')}</p>
-        ) : (
-          <Suspense
-            fallback={
-              <p className="font-mono text-meta text-text-muted">
-                {t('stats.games.summaryLoading')}
-              </p>
-            }
-          >
-            <GameStatsSummary gameId={gameId} extra={stats.extra} locale={locale} />
-          </Suspense>
-        )}
       </div>
     </article>
   );
