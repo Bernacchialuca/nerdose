@@ -26,13 +26,14 @@ async function renderStats() {
 
 const streakValue = () => document.querySelector('.text-display-streak-compact') as HTMLElement;
 const GAME_NAMES = ['Devdle', 'Grep Grid', 'Tech Timeline', 'Big O', 'Bug Hunt'];
-/** Las 5 tarjetas muestran «0» jugadas, «0» ganadas y «—» victorias. */
+/** Las 5 tarjetas muestran «0» jugadas, «0» ganadas, «0» perdidas y «—» victorias. */
 function expectEmptyCards() {
   for (const name of GAME_NAMES) {
     const card = screen.getByRole('article', { name });
     for (const [label, value] of [
       ['jugadas', '0'],
       ['ganadas', '0'],
+      ['perdidas', '0'],
       ['victorias', '—'],
     ] as const) {
       expect(within(card).getByText(label).nextElementSibling).toHaveTextContent(value);
@@ -87,7 +88,7 @@ describe('Pantalla /stats', () => {
     expect(screen.getByText('9 días')).toBeInTheDocument();
   });
 
-  it('TS-23/24: tarjetas por juego en orden y StatsSummary lazy', async () => {
+  it('TS-23/24: tarjetas por juego en orden, solo con las cifras', async () => {
     await renderStats();
     const names = ['Devdle', 'Grep Grid', 'Tech Timeline', 'Big O', 'Bug Hunt'];
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(names);
@@ -97,14 +98,11 @@ describe('Pantalla /stats', () => {
     expect(within(devdle).getByText('jugadas').previousElementSibling).toBeNull();
     expect(within(devdle).getByText('21')).toBeInTheDocument();
     expect(within(devdle).getByText('16')).toBeInTheDocument();
+    expect(within(devdle).getByText('perdidas').nextElementSibling).toHaveTextContent('5');
     expect(devdle).toHaveTextContent(/76\s%/);
     const bug = screen.getByRole('article', { name: 'Bug Hunt' });
     expect(within(bug).getByText('—')).toBeInTheDocument();
-    expect(
-      await within(devdle).findByRole('heading', { level: 4, name: 'intentos' }),
-    ).toBeVisible();
-    expect(await within(devdle).findByText('1: 1 partidas')).toBeInTheDocument();
-    expect(await within(bug).findByText('Todavía no jugaste a este juego.')).toBeInTheDocument();
+    expect(within(devdle).queryByRole('heading', { level: 4 })).not.toBeInTheDocument();
   });
 
   it('TS-25/26: heatmap anclado en today y detalle con teclado', async () => {
@@ -248,7 +246,6 @@ describe('Pantalla /stats', () => {
     expect(screen.getByText('0', { selector: 'p.font-mono' })).toBeInTheDocument();
     expect(screen.getByText('Desafíos completados')).toBeInTheDocument();
     expectEmptyCards();
-    expect(screen.getAllByText('Todavía no jugaste a este juego.')).toHaveLength(5);
     expect(screen.getByText('Sin partidas en los últimos 365 días')).toBeInTheDocument();
     expect(screen.getByText('Todavía no hay partidas completadas.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ver más partidas' })).not.toBeInTheDocument();
@@ -270,7 +267,6 @@ describe('Pantalla /stats', () => {
     ).toBeInTheDocument();
     const cta = screen.getByRole('button', { name: /Ir a los juegos/ });
     expect(cta).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getAllByText('Todavía no jugaste a este juego.')).toHaveLength(5);
     expect(screen.getByText('Sin partidas en los últimos 365 días')).toBeInTheDocument();
     expectEmptyCards();
     const todayCell = document.querySelector('[aria-current="date"]') as HTMLElement;
@@ -341,7 +337,7 @@ describe('Pantalla /stats', () => {
     expect(countOf(calls, 'GET', '/api/me/stats?lang=en')).toBe(1);
     expect(screen.getByText(/^76%$/)).toBeInTheDocument();
     expect(within(dataRows()[0]!).getByRole('rowheader')).toHaveTextContent('Tue 11/03');
-    expect(await screen.findByRole('heading', { level: 4, name: 'tries' })).toBeInTheDocument();
+    expect(screen.getAllByText('lost')).toHaveLength(5);
     expect(screen.getByText('Today · 2 of 5 completed')).toBeInTheDocument();
   });
 
@@ -388,7 +384,8 @@ describe('Pantalla /stats', () => {
       ),
     ).not.toBeNull();
     const cards = screen.getByRole('article', { name: 'Devdle' }).parentElement;
-    expect(cards).toHaveClass('items-start');
+    expect(cards).toHaveClass('auto-rows-fr');
+    expect(cards).not.toHaveClass('items-start');
     expect(cards?.className).toContain('auto-fill,minmax(min(300px,100%),1fr)');
   });
 

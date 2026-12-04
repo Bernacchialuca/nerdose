@@ -59,7 +59,7 @@ export function Component() {
             <h2 id={gamesTitleId} className="font-mono text-title-panel text-text">
               {t('stats.games.title')}
             </h2>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] items-start gap-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] auto-rows-fr gap-4">
               {view.games.map((g) => (
                 <GameStatsCard key={g.gameId} gameId={g.gameId} stats={g.stats} locale={locale} />
               ))}
